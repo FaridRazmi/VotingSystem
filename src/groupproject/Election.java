@@ -22,12 +22,14 @@ public class Election {
         // Step 1: choose the election level
                 int level = -1;
         while (level == -1) {
-            System.out.println("\n=== SELECT ELECTION LEVEL ===");
+            System.out.println("\n============================================");
+            System.out.println("  STEP 1: SELECT ELECTION LEVEL");
+            System.out.println("============================================");
             for (int i = 0; i < Voting.levelCount; i++) {
                 System.out.println((i + 1) + ". " + Voting.levelName[i]);
             }
             System.out.println("0. Cancel");
-            System.out.print("Your choice: ");
+            System.out.print("Enter the menu number for your level: ");
 
             String input = in.nextLine().trim();
             if (input.equals("0")) {
@@ -45,13 +47,13 @@ public class Election {
 
         // Step 2: show the constituencies in that level
         if (!showAreas(level)) {
-            System.out.println("No constituency with candidates at this level.");
+            System.out.println("No areas with candidates are available for this level.");
             return -1;
         }
 
         // Step 3: enter a constituency ID (repeat until valid)
         while (true) {
-            System.out.print("Enter constituency ID (0 to cancel): ");
+            System.out.print("Enter an area ID from the list (0 to cancel): ");
             String id = in.nextLine().trim();
             if (id.equals("0")) {
                 return -1;
@@ -59,14 +61,17 @@ public class Election {
 
             int area = findArea(id);
             if (area == -1) {
-                System.out.println("ID not found. Try again.");
+                System.out.println("Area ID not found. Enter an ID shown above.");
             } else if (Voting.areaLevel[area] != level) {
-                System.out.println("That constituency is not in this level.");
+                System.out.println("This area belongs to a different level. Choose from the list above.");
             } else if (!hasCandidate(area)) {
-                System.out.println("No candidates in this constituency yet.");
+                System.out.println("No candidates have been registered in this area yet.");
             } else {
                 // Step 4: show the candidates and return the index
-                System.out.println("\n=== CANDIDATES: " + Voting.areaName[area] + " ===");
+                System.out.println("\n============================================");
+                System.out.println("  STEP 3: SELECT CANDIDATE");
+                System.out.println("  Area: " + Voting.areaName[area]);
+                System.out.println("============================================");
                 Admin.showRecords("CANDIDATE", area);
                 return area;
             }
@@ -77,7 +82,11 @@ public class Election {
     // Returns false if there are none.
     static boolean showAreas(int level) {
         boolean found = false;
-        System.out.println("\n=== CONSTITUENCIES ===");
+        System.out.println("\n============================================");
+        System.out.println("  STEP 2: SELECT AREA");
+        System.out.println("============================================");
+        System.out.println("Selected level: " + Voting.levelName[level]);
+        System.out.println("Area ID | Area name");
         for (int a = 0; a < Voting.areaCount; a++) {
             if (Voting.areaLevel[a] == level && hasCandidate(a)) {
                 System.out.println(Voting.areaId[a] + " - " + Voting.areaName[a]);

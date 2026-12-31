@@ -39,7 +39,8 @@ public class Voting {
         while (!status.equals("CLOSED")) {
             if (status.equals("REGISTRATION")) {
                 System.out.println("\n=== SYSTEM SETUP (status: REGISTRATION) ===");
-                System.out.println("Admin login required to set up and open voting.");
+                System.out.println("Register parties and voting categories, then add candidates.");
+                System.out.println("Log in as admin to begin setup.");
                 if (adminLogin(in)) {
                     adminMenu(in);
                 }
@@ -47,7 +48,7 @@ public class Voting {
                 System.out.println("\n=== VOTING BOOTH (status: OPEN) ===");
                 System.out.println("1. Vote Now");
                 System.out.println("2. Admin Login (View / Close Voting)");
-                System.out.print("Choice: ");
+                System.out.print("Enter menu number: ");
                 String choice = in.nextLine().trim();
 
                 if (choice.equals("1")) {
@@ -60,7 +61,7 @@ public class Voting {
                         adminMenu(in);
                     }
                 } else {
-                    System.out.println("Invalid choice.");
+                    System.out.println("Invalid choice. Enter 1 to vote or 2 for admin login.");
                 }
             }
         }
@@ -72,6 +73,7 @@ public class Voting {
 
     // Only Admin can log in
     static boolean adminLogin(Scanner in) {
+        System.out.println("\n--------------- ADMIN LOGIN ----------------");
         System.out.print("Admin ID : ");
         String id = in.nextLine().trim();
         System.out.print("Admin PIN: ");
@@ -89,9 +91,23 @@ public class Voting {
 
         while (!choice.equals("0")) {
             System.out.println("\n=== ADMIN (status: " + status + ") ===");
-            System.out.println("1.Party  2.Level  3.Area  4.Candidate  5.Update candidate");
-            System.out.println("6.View candidates  7.Open voting  8.Close voting  9.View parties  0.Logout");
-            System.out.print("Choice: ");
+            System.out.println("----------------------------------------------");
+            System.out.println("  SETUP - available during registration");
+            System.out.println("  1. Add party");
+            System.out.println("  2. Add voting category (level and area)");
+            System.out.println("  3. Add candidate");
+            System.out.println("  4. Update candidate name");
+            System.out.println();
+            System.out.println("  VIEW RECORDS");
+            System.out.println("  5. View candidates");
+            System.out.println("  8. View parties");
+            System.out.println();
+            System.out.println("  VOTING CONTROL");
+            System.out.println("  6. Open voting (requires a candidate)");
+            System.out.println("  7. Close voting and show results");
+            System.out.println("  0. Logout");
+            System.out.println("----------------------------------------------");
+            System.out.print("Enter menu number: ");
             choice = in.nextLine().trim();
 
             boolean registering = status.equals("REGISTRATION");
@@ -103,18 +119,14 @@ public class Voting {
                     else allowed = false;
                     break;
                 case "2":
-                    if (registering) Admin.addRecord(in, "LEVEL");
+                    if (registering) Admin.addRecord(in, "VOTING_CATEGORY");
                     else allowed = false;
                     break;
                 case "3":
-                    if (registering) Admin.addRecord(in, "AREA");
-                    else allowed = false;
-                    break;
-                case "4":
                     if (registering) Admin.addRecord(in, "CANDIDATE");
                     else allowed = false;
                     break;
-                case "5":
+                case "4":
                     if (registering) {
                         System.out.print("Candidate ID: ");
                         String candidate = in.nextLine().trim();
@@ -127,10 +139,10 @@ public class Voting {
                         allowed = false;
                     }
                     break;
-                case "6":
+                case "5":
                     Admin.showRecords("CANDIDATE", -1);
                     break;
-                case "7":
+                case "6":
                     if (registering && candidateCount > 0) {
                         status = "OPEN";
                         choice = "0"; // logout straight to open voting booth
@@ -138,9 +150,10 @@ public class Voting {
                         allowed = false;
                     }
                     break;
-                case "8":
+                case "7":
                     if (status.equals("OPEN")) {
-                        System.out.print("Close voting? (Y/N): ");
+                        System.out.println("\nClosing voting will end this session and generate results.");
+                        System.out.print("Enter Y to close or N to return: ");
                         if (in.nextLine().trim().equalsIgnoreCase("Y")) {
                             status = "CLOSED";
                             choice = "0";
@@ -149,7 +162,7 @@ public class Voting {
                         allowed = false;
                     }
                     break;
-                case "9":
+                case "8":
                     Admin.showRecords("PARTY", -1);
                     break;
                 case "0":
@@ -159,7 +172,7 @@ public class Voting {
             }
 
             if (!allowed) {
-                System.out.println("Choice not allowed.");
+                System.out.println("This option is unavailable. Check the menu and current status.");
             }
         }
     }
@@ -196,16 +209,17 @@ public class Voting {
                 }
             }
             if (c == -1) {
-                System.out.println("Candidate is not in this area.");
+                System.out.println("Invalid candidate ID. Choose an ID from the list above.");
                 continue;
             }
 
+            System.out.println("\n--------------- REVIEW YOUR VOTE ------------");
             System.out.println("Candidate: " + candidateName[c]);
             System.out.println("Party    : " + partyName[candidateParty[c]]);
 
             String answer = "";
             while (!answer.equalsIgnoreCase("Y") && !answer.equalsIgnoreCase("N")) {
-                System.out.print("Confirm vote? (Y/N): ");
+                System.out.print("Confirm vote (Y = submit, N = choose again): ");
                 answer = in.nextLine().trim();
             }
             if (answer.equalsIgnoreCase("Y")) {
