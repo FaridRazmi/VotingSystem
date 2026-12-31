@@ -21,12 +21,13 @@ public class Admin {
                 return;
             }
 
-            System.out.print("Enter party ID: ");
+            System.out.println("\n---------------- ADD PARTY ----------------");
+            System.out.print("Party ID   : ");
             String id = input.nextLine().trim();
-            System.out.print("Enter party name: ");
+            System.out.print("Party name : ");
             String name = input.nextLine().trim();
             if (id.isEmpty() || name.isEmpty()) {
-                System.out.println("Invalid input.");
+                System.out.println("Please fill in every field. Record was not saved.");
                 return;
             }
 
@@ -42,74 +43,65 @@ public class Admin {
             Voting.partyCount++;
             System.out.println("Party added successfully.");
         }
-        else if ("LEVEL".equals(type)) {
-            if (Voting.levelCount >= Voting.levelId.length) {
-                System.out.println("The level list is full.");
-                return;
-            }
-
-            System.out.print("Enter level ID: ");
-            String id = input.nextLine().trim();
-            System.out.print("Enter level name: ");
-            String name = input.nextLine().trim();
-            if (id.isEmpty() || name.isEmpty()) {
-                System.out.println("Invalid input.");
-                return;
-            }
-
-            for (int i = 0; i < Voting.levelCount; i++) {
-                if (id.equals(Voting.levelId[i])) {
-                    System.out.println("This level ID already exists.");
-                    return;
-                }
-            }
-
-            Voting.levelId[Voting.levelCount] = id;
-            Voting.levelName[Voting.levelCount] = name;
-            Voting.levelCount++;
-            System.out.println("Level added successfully.");
-        }
-        else if ("AREA".equals(type)) {
+        else if ("VOTING_CATEGORY".equals(type)) {
             if (Voting.areaCount >= Voting.areaId.length) {
                 System.out.println("The area list is full.");
                 return;
             }
 
-            System.out.print("Enter area ID: ");
-            String id = input.nextLine().trim();
-            System.out.print("Enter area name: ");
-            String name = input.nextLine().trim();
-            if (id.isEmpty() || name.isEmpty()) {
-                System.out.println("Invalid input.");
+            System.out.println("\n---------- ADD VOTING CATEGORY ------------");
+            System.out.println("One level can have several areas.");
+            System.out.println("Reuse the same level ID and name to add another area.");
+            System.out.println("-------------------------------------------");
+            System.out.print("Level ID   : ");
+            String levelId = input.nextLine().trim();
+            System.out.print("Level name : ");
+            String levelName = input.nextLine().trim();
+            System.out.print("Area ID    : ");
+            String areaId = input.nextLine().trim();
+            System.out.print("Area name  : ");
+            String areaName = input.nextLine().trim();
+            if (levelId.isEmpty() || levelName.isEmpty()
+                    || areaId.isEmpty() || areaName.isEmpty()) {
+                System.out.println("Please fill in every field. Record was not saved.");
                 return;
             }
 
             for (int i = 0; i < Voting.areaCount; i++) {
-                if (id.equals(Voting.areaId[i])) {
+                if (areaId.equalsIgnoreCase(Voting.areaId[i])) {
                     System.out.println("This area ID already exists.");
                     return;
                 }
             }
 
-            System.out.print("Enter level ID: ");
-            String level = input.nextLine().trim();
             int levelIndex = -1;
             for (int i = 0; i < Voting.levelCount; i++) {
-                if (level.equals(Voting.levelId[i])) {
+                if (levelId.equalsIgnoreCase(Voting.levelId[i])) {
                     levelIndex = i;
                     break;
                 }
             }
-            if (levelIndex == -1) {
-                System.out.println("Unknown level ID.");
+            if (levelIndex != -1
+                    && !levelName.equalsIgnoreCase(Voting.levelName[levelIndex])) {
+                System.out.println("This level ID already exists with a different name.");
                 return;
             }
+            if (levelIndex == -1) {
+                if (Voting.levelCount >= Voting.levelId.length) {
+                    System.out.println("The level list is full.");
+                    return;
+                }
+                levelIndex = Voting.levelCount;
+                Voting.levelId[levelIndex] = levelId;
+                Voting.levelName[levelIndex] = levelName;
+                Voting.levelCount++;
+            }
 
-            Voting.areaId[Voting.areaCount] = id;
-            Voting.areaName[Voting.areaCount] = name;
+            Voting.areaId[Voting.areaCount] = areaId;
+            Voting.areaName[Voting.areaCount] = areaName;
             Voting.areaLevel[Voting.areaCount] = levelIndex;
             Voting.areaCount++;
-            System.out.println("Area added successfully.");
+            System.out.println("Voting category added successfully.");
         }
         else if ("CANDIDATE".equals(type)) {
             if (Voting.candidateCount >= Voting.candidateId.length) {
@@ -117,12 +109,14 @@ public class Admin {
                 return;
             }
 
-            System.out.print("Enter candidate ID: ");
+            System.out.println("\n-------------- ADD CANDIDATE ---------------");
+            System.out.println("Use a registered party ID and area ID for this candidate.");
+            System.out.print("Candidate ID   : ");
             String id = input.nextLine().trim();
-            System.out.print("Enter candidate name: ");
+            System.out.print("Candidate name : ");
             String name = input.nextLine().trim();
             if (id.isEmpty() || name.isEmpty()) {
-                System.out.println("Invalid input.");
+                System.out.println("Please fill in every field. Record was not saved.");
                 return;
             }
 
@@ -143,7 +137,7 @@ public class Admin {
                 }
             }
             if (partyIndex == -1) {
-                System.out.println("Unknown party ID.");
+                System.out.println("Party ID not found. Register the party first or check its ID.");
                 return;
             }
 
@@ -157,7 +151,7 @@ public class Admin {
                 }
             }
             if (areaIndex == -1) {
-                System.out.println("Unknown area ID.");
+                System.out.println("Area ID not found. Add a voting category first or check its ID.");
                 return;
             }
 
@@ -179,19 +173,25 @@ public class Admin {
         boolean found = false;
 
         if ("PARTY".equals(type)) {
+            System.out.println("\n---------------- PARTY LIST ----------------");
             System.out.println("Party ID | Party Name");
+            System.out.println("------------------------------------------------------------");
             for (int i = 0; i < Voting.partyCount; i++) {
                 System.out.println(Voting.partyId[i] + " | " + Voting.partyName[i]);
                 found = true;
             }
         } else if ("LEVEL".equals(type)) {
+            System.out.println("\n---------------- LEVEL LIST ----------------");
             System.out.println("Level ID | Level Name");
+            System.out.println("------------------------------------------------------------");
             for (int i = 0; i < Voting.levelCount; i++) {
                 System.out.println(Voting.levelId[i] + " | " + Voting.levelName[i]);
                 found = true;
             }
         } else if ("AREA".equals(type)) {
+            System.out.println("\n---------------- AREA LIST ----------------");
             System.out.println("Area ID | Area Name | Level");
+            System.out.println("------------------------------------------------------------");
             for (int i = 0; i < Voting.areaCount; i++) {
                 int level = Voting.areaLevel[i];
                 System.out.println(Voting.areaId[i] + " | " + Voting.areaName[i]
@@ -199,7 +199,9 @@ public class Admin {
                 found = true;
             }
         } else if ("CANDIDATE".equals(type)) {
+            System.out.println("\n---------------- CANDIDATE LIST ----------------");
             System.out.println("Candidate ID | Name | Party | Area");
+            System.out.println("------------------------------------------------------------");
             for (int i = 0; i < Voting.candidateCount; i++) {
                 int area = Voting.candidateArea[i];
                 if (areaIndex == -1 || area == areaIndex) {
@@ -215,7 +217,7 @@ public class Admin {
         }
 
         if (!found) {
-            System.out.println("No records found.");
+            System.out.println("No records have been added yet.");
         }
     }
 
