@@ -1,0 +1,25 @@
+=== ELECTION RESULTS ===
+
+--- AREA: TM1 - TANAH MERAH ---
+Candidates:
+  FARID 2 (UMNO): 1 votes (100.00%) #
+Candidate Winner(s): FARID 2 (1 votes)
+Parties:
+  UMNO: 1 of 1 votes (100.00%) #
+Party Winner(s): UMNO (1 votes)
+
+--- LEVEL: KG1 - KAMPUNG ---
+Candidates:
+  FARID 2 (UMNO): 1 votes (100.00%) #
+Candidate Winner(s): FARID 2 (1 votes)
+Parties:
+  UMNO: 1 of 1 votes (100.00%) #
+Party Winner(s): UMNO (1 votes)
+
+--- OVERALL ---
+Candidates:
+  FARID 2 (UMNO): 1 votes (100.00%) #
+Candidate Winner(s): FARID 2 (1 votes)
+Parties:
+  UMNO: 1 of 1 votes (100.00%) #
+Party Winner(s): UMNO (1 votes)
