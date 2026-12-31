@@ -1,23 +1,16 @@
 package groupproject;
 
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Main.java to edit this template
- */
 import java.util.Scanner;
-/**
- *
- * @author Dell
- */
+
 public class Voting {
 
     // Shared data: used by all members (Voting.arrayName)
-    
-    //Party
+
+    // Party
     static String[] partyId = new String[100];
     static String[] partyName = new String[100];
     static int partyCount = 0;
-    
+
     // Level
     static String[] levelId = new String[100];
     static String[] levelName = new String[100];
@@ -28,8 +21,8 @@ public class Voting {
     static String[] areaName = new String[100];
     static int[] areaLevel = new int[100];
     static int areaCount = 0;
-    
-    //Candidate
+
+    // Candidate
     static String[] candidateId = new String[100];
     static String[] candidateName = new String[100];
     static int[] candidateParty = new int[100];
@@ -37,33 +30,38 @@ public class Voting {
     static int[] votes = new int[100];
     static int candidateCount = 0;
 
-    // P3 data
-    static String status = "REGISTRATION"; // REGISTRATION -> OPEN -> CLOSED
-    static String votedList = "";          // remembers who voted at which level
+    // Status: REGISTRATION -> OPEN -> CLOSED
+    static String status = "REGISTRATION";
 
     public static void main(String[] args) {
         Scanner in = new Scanner(System.in);
 
         while (!status.equals("CLOSED")) {
-            System.out.println("\n=== LOGIN (status: " + status + ") ===");
-            System.out.print("ID : ");
-            String id = in.nextLine().trim();
-            System.out.print("PIN: ");
-            String pin = in.nextLine().trim();
-
-            int user = login(id, pin);
-
-            if (user == -1) {
-                System.out.println("Wrong ID or PIN.");
-            } else if (user == 0) {
-                adminMenu(in);
-            } else if (status.equals("OPEN")) {
-                int areaIndex = Election.selectConstituency(in);
-                if (areaIndex >= 0 && castVote(in, user, areaIndex)) {
-                    System.out.println("Your vote has been recorded.");
+            if (status.equals("REGISTRATION")) {
+                System.out.println("\n=== SYSTEM SETUP (status: REGISTRATION) ===");
+                System.out.println("Admin login required to set up and open voting.");
+                if (adminLogin(in)) {
+                    adminMenu(in);
                 }
-            } else {
-                System.out.println("Voting is not open yet.");
+            } else if (status.equals("OPEN")) {
+                System.out.println("\n=== VOTING BOOTH (status: OPEN) ===");
+                System.out.println("1. Vote Now");
+                System.out.println("2. Admin Login (View / Close Voting)");
+                System.out.print("Choice: ");
+                String choice = in.nextLine().trim();
+
+                if (choice.equals("1")) {
+                    int areaIndex = Election.selectConstituency(in);
+                    if (areaIndex >= 0 && castVote(in, areaIndex)) {
+                        System.out.println("Your vote has been recorded. Thank you!");
+                    }
+                } else if (choice.equals("2")) {
+                    if (adminLogin(in)) {
+                        adminMenu(in);
+                    }
+                } else {
+                    System.out.println("Invalid choice.");
+                }
             }
         }
 
@@ -72,23 +70,18 @@ public class Voting {
         }
     }
 
-    // Returns the user number (0 = admin), or -1 if login fails
-    static int login(String id, String pin) {
-        switch (id) {
-            case "A01":
-                if (pin.equals("9123")) return 0;
-                break;
-            case "V01":
-                if (pin.equals("0042")) return 1;
-                break;
-            case "V02":
-                if (pin.equals("0015")) return 2;
-                break;
-            case "V03":
-                if (pin.equals("0033")) return 3;
-                break;
+    // Only Admin can log in
+    static boolean adminLogin(Scanner in) {
+        System.out.print("Admin ID : ");
+        String id = in.nextLine().trim();
+        System.out.print("Admin PIN: ");
+        String pin = in.nextLine().trim();
+
+        if (id.equals("admin") && pin.equals("1111")) {
+            return true;
         }
-        return -1;
+        System.out.println("Wrong Admin ID or PIN.");
+        return false;
     }
 
     static void adminMenu(Scanner in) {
@@ -140,7 +133,7 @@ public class Voting {
                 case "7":
                     if (registering && candidateCount > 0) {
                         status = "OPEN";
-                        choice = "0"; // logout so voters can login
+                        choice = "0"; // logout straight to open voting booth
                     } else {
                         allowed = false;
                     }
@@ -181,16 +174,9 @@ public class Voting {
         }
     }
 
-    // Returns true if one vote is recorded
-    static boolean castVote(Scanner in, int userIndex, int areaIndex) {
+    // Casts a vote directly without requiring a voter account
+    static boolean castVote(Scanner in, int areaIndex) {
         if (!status.equals("OPEN")) {
-            return false;
-        }
-
-        // Example: ";1-2;" means user 1 has voted at level 2
-        String key = ";" + userIndex + "-" + areaLevel[areaIndex] + ";";
-        if (votedList.indexOf(key) != -1) {
-            System.out.println("You have already voted for this level.");
             return false;
         }
 
@@ -224,7 +210,6 @@ public class Voting {
             }
             if (answer.equalsIgnoreCase("Y")) {
                 votes[c]++;
-                votedList = votedList + key;
                 return true;
             }
         }
